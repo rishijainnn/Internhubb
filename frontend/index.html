@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InternTrack – Internship Gap Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="./css/main.css"/>
+<script>
+(function () {
+  try {
+    const savedTheme = localStorage.getItem('it_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+  } catch (err) {
+    document.documentElement.dataset.theme = 'dark';
+  }
+})();
+</script>
+<style>
+:root{--bg:#0a0e1a;--surface:#111827;--card:#161d2e;--border:#1e2d45;--accent:#00d4aa;--accent2:#6c63ff;--admin-col:#ff6b35;--text:#e8eaf6;--muted:#6b7a99;--danger:#ef4444;--success:#22c55e;--warn:#f59e0b;--radius:12px;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif}
+html[data-theme='light']{color-scheme:light;--bg:#f4f7fb;--surface:#ffffff;--card:#ffffff;--border:#d9e2ef;--accent:#08bfa1;--accent2:#5f57e8;--admin-col:#dd6b20;--text:#0f172a;--muted:#55657d;--danger:#dc2626;--success:#16a34a;--warn:#b45309}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden}
+.auth-shell{display:flex;min-height:100vh}
+.auth-left{flex:1;background:linear-gradient(135deg,#0a0e1a 0%,#111827 50%,#0d1b30 100%);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:60px;position:relative;overflow:hidden}
+.auth-left::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,rgba(0,212,170,.08),transparent 60%),radial-gradient(circle at 70% 70%,rgba(108,99,255,.06),transparent 60%)}
+html[data-theme='light'] .auth-left{background:linear-gradient(135deg,#eff6ff 0%,#eefbf7 50%,#f8fbff 100%)}
+html[data-theme='light'] .auth-left::before{background:radial-gradient(circle at 30% 40%,rgba(8,191,161,.12),transparent 60%),radial-gradient(circle at 70% 70%,rgba(95,87,232,.09),transparent 60%)}
+.auth-brand{font-family:var(--font-head);font-size:3rem;font-weight:800;letter-spacing:-1px;margin-bottom:12px}
+.auth-brand span{color:var(--accent)}
+.auth-tagline{color:var(--muted);font-size:1.1rem;max-width:380px;text-align:center;line-height:1.7;margin-bottom:48px}
+.auth-stats{display:flex;gap:36px}
+.stat{text-align:center}
+.stat-num{font-family:var(--font-head);font-size:2rem;font-weight:700;color:var(--accent)}
+.stat-label{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+.auth-right{width:480px;background:var(--surface);display:flex;flex-direction:column;justify-content:center;padding:56px 48px;overflow-y:auto}
+.role-toggle{display:flex;background:var(--card);border-radius:50px;padding:4px;margin-bottom:28px;gap:4px}
+.role-btn{flex:1;padding:10px 0;border:none;border-radius:50px;background:transparent;color:var(--muted);font-family:var(--font-body);font-size:.9rem;cursor:pointer;transition:all .3s}
+.role-btn.active{background:var(--accent);color:#000;font-weight:600}
+.role-btn.admin-active{background:var(--admin-col);color:#fff;font-weight:600}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--text);font-family:var(--font-body);font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent);transform:translateY(-1px)}
+.theme-toggle.compact{padding:7px 12px;font-size:.78rem}
+.theme-fab{position:fixed;bottom:18px;left:18px;z-index:1200;padding:9px 13px;background:var(--surface);border:1px solid var(--border);box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.auth-title{font-family:var(--font-head);font-size:1.6rem;font-weight:700;margin-bottom:6px}
+.auth-sub{color:var(--muted);font-size:.9rem;margin-bottom:24px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-body);font-size:.95rem;outline:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--accent)}
+.btn{width:100%;padding:13px;border:none;border-radius:8px;background:var(--accent);color:#000;font-family:var(--font-head);font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:6px}
+.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-admin{background:var(--admin-col);color:#fff}
+.auth-switch{text-align:center;margin-top:16px;color:var(--muted);font-size:.88rem}
+.auth-switch a{color:var(--accent);cursor:pointer}
+.app{display:none;min-height:100vh;background:var(--bg)}
+.app.active{display:flex;flex-direction:column}
+.navbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.nav-brand{font-family:var(--font-head);font-size:1.3rem;font-weight:800}
+.nav-brand span{color:var(--accent)}
+.admin-badge{background:var(--admin-col);color:#fff;font-size:.65rem;padding:2px 8px;border-radius:50px;margin-left:8px;vertical-align:middle}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{padding:8px 16px;border:none;background:transparent;color:var(--muted);font-family:var(--font-body);font-size:.88rem;cursor:pointer;border-radius:6px;transition:all .2s;position:relative}
+.nav-tab.active{background:rgba(0,212,170,.1);color:var(--accent)}
+.nav-tab .badge{position:absolute;top:4px;right:4px;background:var(--danger);color:#fff;font-size:.6rem;padding:1px 5px;border-radius:50px;min-width:16px;text-align:center}
+.nav-right{display:flex;align-items:center;gap:12px}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.logout-btn{padding:7px 14px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--muted);font-size:.82rem;cursor:pointer;transition:all .2s}
+.logout-btn:hover{border-color:var(--danger);color:var(--danger)}
+.main-content{flex:1;padding:28px 32px;max-width:1300px;margin:0 auto;width:100%}
+.page{display:none}
+.page.active{display:block}
+.page-header{margin-bottom:28px}
+.page-title{font-family:var(--font-head);font-size:1.7rem;font-weight:700;margin-bottom:4px}
+.page-subtitle{color:var(--muted)}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.card.accent-line::before{background:var(--accent)}
+.card.admin-line::before{background:var(--admin-col)}
+.card.purple-line::before{background:var(--accent2)}
+.stat-card{text-align:center}
+.stat-card .num{font-family:var(--font-head);font-size:2.2rem;font-weight:800;margin-bottom:4px}
+.stat-card .label{color:var(--muted);font-size:.82rem}
+.stat-card.green .num{color:var(--accent)}
+.stat-card.orange .num{color:var(--admin-col)}
+.stat-card.purple .num{color:var(--accent2)}
+.stat-card.red .num{color:var(--danger)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.intern-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;margin-top:20px}
+.intern-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;transition:all .2s;position:relative;overflow:hidden}
+.intern-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,212,170,.07)}
+.intern-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.company-logo{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.9rem;flex-shrink:0;color:#fff}
+.status-pill{padding:3px 10px;border-radius:50px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.status-open{background:rgba(34,197,94,.12);color:var(--success)}
+.status-closed{background:rgba(239,68,68,.12);color:var(--danger)}
+.status-upcoming{background:rgba(245,158,11,.12);color:var(--warn)}
+.detail-chip{display:flex;align-items:center;gap:5px;padding:4px 9px;background:rgba(30,45,69,.7);border-radius:5px;font-size:.75rem;color:var(--muted)}
+.skill-tag{padding:3px 9px;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.25);border-radius:50px;font-size:.7rem;color:var(--accent2)}
+.skill-tag.mandatory{background:rgba(0,212,170,.1);border-color:rgba(0,212,170,.3);color:var(--accent)}
+.bar-bg{height:5px;background:var(--border);border-radius:50px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:50px;transition:width 1s ease}
+.btn-sm{padding:8px 16px;border:none;border-radius:7px;font-family:var(--font-body);font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary-sm{background:var(--accent);color:#000}
+.btn-primary-sm:hover{filter:brightness(1.1)}
+.btn-ghost-sm{background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.btn-ghost-sm:hover{border-color:var(--accent)}
+.filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.filter-bar input,.filter-bar select{padding:9px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-body);font-size:.85rem;outline:none}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--accent)}
+.filter-bar input{min-width:220px}
+.profile-hero{background:linear-gradient(135deg,var(--card),#0d1b30);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:20px;display:flex;gap:24px;align-items:center}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:1.8rem;font-weight:800;flex-shrink:0}
+.skill-bubble{padding:7px 14px;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.2);border-radius:50px;font-size:.8rem;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:7px}
+.skill-bubble:hover{border-color:var(--accent2)}
+.skill-level{font-size:.68rem;padding:2px 6px;border-radius:50px;background:rgba(108,99,255,.3);color:var(--accent2)}
+.skills-grid{display:flex;flex-wrap:wrap;gap:8px}
+.section-title{font-family:var(--font-head);font-size:1.05rem;font-weight:700;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.form-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px}
+.form-section h3{font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:18px;color:var(--admin-col)}
+.input-field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.input-field label{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.input-field input,.input-field select,.input-field textarea{padding:10px 13px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-body);font-size:.88rem;outline:none;transition:border-color .2s}
+.input-field input:focus,.input-field select:focus,.input-field textarea:focus{border-color:var(--admin-col)}
+.input-field textarea{resize:vertical;min-height:70px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-row.cols-3{grid-template-columns:1fr 1fr 1fr}
+.btn-admin-primary{padding:11px 26px;border:none;border-radius:8px;background:var(--admin-col);color:#fff;font-family:var(--font-head);font-weight:700;font-size:.9rem;cursor:pointer;transition:all .2s}
+.btn-admin-primary:hover{filter:brightness(1.1)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{padding:11px 14px;background:var(--surface);color:var(--muted);font-weight:600;text-align:left;border-bottom:1px solid var(--border);text-transform:uppercase;font-size:.72rem;letter-spacing:.5px}
+td{padding:13px 14px;border-bottom:1px solid rgba(30,45,69,.5);vertical-align:middle}
+tr:hover td{background:rgba(22,29,46,.4)}
+.action-btn{padding:4px 11px;border-radius:5px;border:none;font-size:.75rem;font-family:var(--font-body);cursor:pointer;font-weight:600;transition:all .2s;margin-right:4px}
+.action-btn.approve{background:rgba(34,197,94,.15);color:var(--success)}
+.action-btn.reject{background:rgba(239,68,68,.15);color:var(--danger)}
+.action-btn.view{background:rgba(0,212,170,.1);color:var(--accent)}
+.action-btn.del{background:rgba(239,68,68,.12);color:var(--danger)}
+html[data-theme='light'] .navbar{border-bottom-color:#dbe5f0}
+html[data-theme='light'] .card,
+html[data-theme='light'] .intern-card,
+html[data-theme='light'] .form-section,
+html[data-theme='light'] .profile-hero{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.9));box-shadow:0 10px 28px rgba(15,23,42,.07)}
+html[data-theme='light'] .form-group input,
+html[data-theme='light'] .form-group select,
+html[data-theme='light'] .form-group textarea,
+html[data-theme='light'] .filter-bar input,
+html[data-theme='light'] .filter-bar select,
+html[data-theme='light'] .input-field input,
+html[data-theme='light'] .input-field select,
+html[data-theme='light'] .input-field textarea{background:#f8fbff;border-color:#d7e1ed}
+html[data-theme='light'] th{background:#f3f7fc;color:#667085}
+html[data-theme='light'] td{border-bottom-color:rgba(148,163,184,.22)}
+.analysis-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:14px}
+.score-ring{width:86px;height:86px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:1.3rem;font-weight:800;flex-shrink:0;position:relative}
+.score-ring.high{background:conic-gradient(var(--success) 0% var(--pct,80%),var(--border) var(--pct,80%) 100%)}
+.score-ring.mid{background:conic-gradient(var(--warn) 0% var(--pct,50%),var(--border) var(--pct,50%) 100%)}
+.score-ring.low{background:conic-gradient(var(--danger) 0% var(--pct,30%),var(--border) var(--pct,30%) 100%)}
+.score-ring::after{content:'';position:absolute;inset:8px;background:var(--card);border-radius:50%}
+.score-num{position:relative;z-index:1;font-size:1rem}
+.skill-item{padding:3px 9px;border-radius:50px;font-size:.7rem;font-weight:600}
+.skill-have{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:var(--success)}
+.skill-missing{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:var(--danger)}
+.skill-partial{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:var(--warn)}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.modal-overlay.active{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px;max-width:520px;width:90%;max-height:90vh;overflow-y:auto;position:relative}
+.modal-close{position:absolute;top:14px;right:18px;background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer}
+.modal-title{font-family:var(--font-head);font-size:1.2rem;font-weight:700;margin-bottom:20px}
+.toast{position:fixed;bottom:22px;right:22px;padding:12px 20px;border-radius:9px;font-weight:500;font-size:.87rem;z-index:2000;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:#16a34a;color:#fff}
+.toast.error{background:#dc2626;color:#fff}
+.toast.info{background:var(--accent2);color:#fff}
+.loader{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty-state .icon{font-size:2.5rem;margin-bottom:12px}
+.empty-state .title{font-weight:600;color:var(--text);margin-bottom:6px}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.hidden{display:none!important}
+.chart-bar-simple{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:.8rem}
+.bar-label{width:100px;color:var(--muted);text-align:right;flex-shrink:0;font-size:.75rem}
+.bar-track{flex:1;height:7px;background:var(--border);border-radius:50px;overflow:hidden}
+.bar-inner{height:100%;border-radius:50px;transition:width 1.2s ease}
+.bar-value{width:30px;font-weight:600;font-size:.78rem}
+@media(max-width:900px){.auth-left{display:none}.auth-right{width:100%;padding:36px 24px}.grid-4{grid-template-columns:1fr 1fr}.form-row{grid-template-columns:1fr}}
+@media(max-width:640px){.grid-2,.grid-4{grid-template-columns:1fr}.main-content{padding:16px}.intern-grid{grid-template-columns:1fr}.theme-fab{bottom:12px;left:12px;padding:8px 11px;font-size:.76rem}}
+</style>
+</head>
+<body>
+
+<button type="button" class="theme-toggle theme-fab" onclick="toggleTheme()" data-theme-toggle title="Toggle theme" aria-label="Toggle theme">Theme</button>
+
+<!-- AUTH -->
+<div id="authScreen" class="auth-shell">
+  <div class="auth-left">
+    <div class="auth-brand">Intern<span>Track</span></div>
+    <div class="auth-tagline">Identify your skill gaps. Bridge the gap. Land the internship you deserve.</div>
+    <div class="auth-stats">
+      <div class="stat"><div class="stat-num" id="statInterns">–</div><div class="stat-label">Internships</div></div>
+      <div class="stat"><div class="stat-num" id="statStudents">–</div><div class="stat-label">Students</div></div>
+      <div class="stat"><div class="stat-num" id="statApps">–</div><div class="stat-label">Applications</div></div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="role-toggle">
+      <button class="role-btn active" id="roleUser" onclick="switchRole('user')">👨‍🎓 Student</button>
+      <button class="role-btn" id="roleAdmin" onclick="switchRole('admin')">🛡️ Admin</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm">
+      <div class="auth-title" id="authTitle">Welcome back</div>
+      <div class="auth-sub" id="authSub">Login to your student account</div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="loginEmail" placeholder="you@college.edu"/></div>
+      <div class="form-group"><label>Password</label><input type="password" id="loginPass" placeholder="••••••••"/></div>
+      <button class="btn" id="loginBtn" onclick="doLogin()">Login as Student</button>
+      <div class="auth-switch">New student? <a onclick="showRegister()">Create account →</a></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="registerForm" class="hidden">
+      <div class="auth-title">Create Account</div>
+      <div class="auth-sub">Join InternTrack as a student</div>
+      <div class="form-group"><label>Full Name *</label><input id="regName" placeholder="Arjun Sharma"/></div>
+      <div class="form-group"><label>Email *</label><input id="regEmail" type="email" placeholder="arjun@college.edu"/></div>
+      <div class="form-group"><label>College *</label><input id="regCollege" placeholder="XYZ Institute of Technology"/></div>
+      <div class="form-row form-row-narrow">
+        <div class="form-group form-group-tight"><label>Branch</label>
+          <select id="regBranch"><option>IT</option><option>CSE</option><option>ECE</option><option>EEE</option><option>ME</option></select>
+        </div>
+        <div class="form-group form-group-tight"><label>Year</label>
+          <select id="regYear"><option>1st</option><option>2nd</option><option selected>3rd</option><option>4th</option></select>
+        </div>
+      </div>
+      <div class="form-group mt-12"><label>CGPA</label><input id="regCgpa" type="number" placeholder="7.8" step="0.1" min="0" max="10"/></div>
+      <div class="form-group"><label>Password *</label><input id="regPass" type="password" placeholder="Min 8 characters"/></div>
+      <button class="btn" onclick="doRegister()">Create Account</button>
+      <div class="auth-switch"><a onclick="showLogin()">← Back to Login</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- USER APP -->
+<div id="userApp" class="app">
+  <nav class="navbar">
+    <div class="nav-brand">Intern<span>Track</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showPage('uDashboard',this)">Dashboard</button>
+      <button class="nav-tab" onclick="showPage('uInternships',this)">Internships</button>
+      <button class="nav-tab" onclick="showPage('uAnalysis',this)">Gap Analysis</button>
+      <button class="nav-tab" onclick="showPage('uApplications',this)">My Applications <span class="badge" id="appBadge">0</span></button>
+      <button class="nav-tab" onclick="showPage('uProfile',this)">Profile</button>
+    </div>
+    <div class="nav-right">
+      <div class="user-avatar" id="userAvatar">–</div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+  <div class="main-content">
+
+    <!-- DASHBOARD -->
+    <div id="uDashboard" class="page active">
+      <div class="page-header">
+        <div class="page-title">Welcome, <span id="uName" class="text-accent">…</span> 👋</div>
+        <div class="page-subtitle">Your internship readiness at a glance</div>
+      </div>
+      <div class="grid-4">
+        <div class="card accent-line stat-card green"><div class="num" id="dMySkills">–</div><div class="label">My Skills</div></div>
+        <div class="card purple-line stat-card purple"><div class="num" id="dMyApps">–</div><div class="label">Applied</div></div>
+        <div class="card accent-line stat-card green"><div class="num" id="dAvgMatch">–</div><div class="label">Avg Match</div></div>
+        <div class="card admin-line stat-card orange"><div class="num" id="dOpenInterns">–</div><div class="label">Open Internships</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="section-title">Top Matches</div><div id="topMatches"><div class="empty-state"><div class="icon">⏳</div><div>Loading…</div></div></div></div>
+        <div class="card"><div class="section-title">Missing Skills (across all)</div><div class="chart-bar-simple" id="skillGapChart"></div></div>
+      </div>
+    </div>
+
+    <!-- INTERNSHIPS -->
+    <div id="uInternships" class="page">
+      <div class="page-header">
+        <div class="page-title">Explore Internships</div>
+        <div class="page-subtitle">All listings posted by admins — live from database</div>
+      </div>
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="🔍  Search title or company…" oninput="filterInternships()"/>
+        <select id="modeFilter" onchange="filterInternships()"><option value="">All Modes</option><option value="remote">Remote</option><option value="on-site">On-site</option><option value="hybrid">Hybrid</option></select>
+        <select id="stipendFilter" onchange="filterInternships()"><option value="">Any Stipend</option><option value="10000">₹10k+</option><option value="20000">₹20k+</option><option value="30000">₹30k+</option></select>
+        <select id="statusFilter" onchange="filterInternships()"><option value="">All Status</option><option value="open">Open</option><option value="upcoming">Upcoming</option></select>
+        <button class="btn-sm btn-ghost-sm" onclick="loadInternships()">🔄 Refresh</button>
+      </div>
+      <div class="intern-grid" id="internGrid"><div class="empty-state"><div class="loader"></div> Loading internships…</div></div>
+    </div>
+
+    <!-- GAP ANALYSIS -->
+    <div id="uAnalysis" class="page">
+      <div class="page-header">
+        <div class="page-title">Skill Gap Analysis</div>
+        <div class="page-subtitle">How your skills compare — fetched from database</div>
+      </div>
+      <div id="analysisCards"><div class="empty-state"><div class="loader"></div> Computing analysis…</div></div>
+    </div>
+
+    <!-- MY APPLICATIONS -->
+    <div id="uApplications" class="page">
+      <div class="page-header">
+        <div class="page-title">My Applications</div>
+        <div class="page-subtitle">Track all your submissions — live from database</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Internship</th><th>Company</th><th>Match Score</th><th>Status</th><th>Applied On</th></tr></thead>
+          <tbody id="appTable"><tr><td colspan="5" class="empty-state">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="uProfile" class="page">
+      <div class="page-header">
+        <div class="page-title">My Profile</div>
+        <div class="page-subtitle">Manage skills — all changes saved to MySQL</div>
+      </div>
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profAvatar">–</div>
+        <div class="flex-1">
+          <h2 id="profName" class="profile-name">…</h2>
+          <div id="profSub" class="text-muted-mb10">…</div>
+          <div class="text-muted-sm">📧 <strong id="profEmail">…</strong></div>
+        </div>
+        <button class="btn-sm btn-ghost-sm" onclick="openEditProfile()">✏️ Edit</button>
+      </div>
+      <div class="card">
+        <div class="section-title">My Skills <button class="btn-sm btn-primary-sm btn-add-skill" onclick="toggleAddSkill()">+ Add Skill</button></div>
+        <div class="skills-grid" id="mySkills"></div>
+        <div class="hidden add-skill-form" id="addSkillForm">
+          <select id="newSkillSelect" class="skill-select" onchange="toggleSkillCustom('newSkillSelect','newSkillCustom')"><option value="">Select Skill…</option><option value="__custom__">+ Add new skill…</option></select>
+          <input id="newSkillCustom" class="skill-select hidden" placeholder="Type a new skill name" />
+          <select id="newSkillLevel" class="skill-select">
+            <option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="expert">Expert</option>
+          </select>
+          <button class="btn-sm btn-primary-sm" onclick="addSkill()">Add →</button>
+          <button class="btn-sm btn-ghost-sm" onclick="toggleAddSkill()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="adminApp" class="app">
+  <nav class="navbar">
+    <div class="nav-brand">Intern<span>Track</span> <span class="admin-badge">ADMIN</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showAdminPage('aDashboard',this)">Dashboard</button>
+      <button class="nav-tab" onclick="showAdminPage('aPostIntern',this)">Post Internship</button>
+      <button class="nav-tab" onclick="showAdminPage('aCompanies',this)">Companies</button>
+      <button class="nav-tab" onclick="showAdminPage('aManageIntern',this)">Manage Listings</button>
+      <button class="nav-tab" onclick="showAdminPage('aApplications',this)">Applications <span class="badge" id="adminAppBadge">0</span></button>
+      <button class="nav-tab" onclick="showAdminPage('aStudents',this)">Students</button>
+    </div>
+    <div class="nav-right">
+      <div class="user-avatar admin-avatar-bg" id="adminAvatar">A</div>
+      <button class="logout-btn" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+  <div class="main-content">
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="aDashboard" class="page active">
+      <div class="page-header">
+        <div class="page-title">Admin Dashboard</div>
+        <div class="page-subtitle">Platform statistics — live from MySQL</div>
+      </div>
+      <div class="grid-4">
+        <div class="card admin-line stat-card orange"><div class="num" id="aStatInterns">–</div><div class="label">Active Listings</div></div>
+        <div class="card accent-line stat-card green"><div class="num" id="aStatStudents">–</div><div class="label">Total Students</div></div>
+        <div class="card purple-line stat-card purple"><div class="num" id="aStatApps">–</div><div class="label">Applications</div></div>
+        <div class="card accent-line stat-card green"><div class="num" id="aStatShortlisted">–</div><div class="label">Shortlisted</div></div>
+      </div>
+    </div>
+
+    <!-- COMPANIES -->
+    <div id="aCompanies" class="page">
+      <div class="page-header">
+        <div class="page-title">Companies</div>
+        <div class="page-subtitle">Manually add companies for internship postings</div>
+      </div>
+      <div class="grid-2">
+        <div class="form-section">
+          <h3>➕ Add Company</h3>
+          <div class="form-group"><label>Company Name *</label><input id="cName" placeholder="Acme Technologies"/></div>
+          <div class="form-group"><label>Industry</label><input id="cIndustry" placeholder="Software / Finance / Consulting"/></div>
+          <div class="form-group"><label>Website</label><input id="cWebsite" type="url" placeholder="https://example.com"/></div>
+          <div class="form-group"><label>Location</label><input id="cLocation" placeholder="Bengaluru"/></div>
+          <div class="form-group"><label>Description</label><textarea id="cDescription" placeholder="Short company description…"></textarea></div>
+          <div class="flex-gap-12">
+            <button class="btn-admin-primary" onclick="addCompany()">Add Company</button>
+            <button class="btn-sm btn-ghost-sm btn-reset" onclick="resetCompanyForm()">Reset</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">Saved Companies</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Industry</th><th>Website</th><th>Location</th></tr></thead>
+              <tbody id="companyAdminTable"><tr><td colspan="4" class="empty-state">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST INTERNSHIP -->
+    <div id="aPostIntern" class="page">
+      <div class="page-header">
+        <div class="page-title">Post New Internship</div>
+        <div class="page-subtitle">This data goes directly into MySQL → visible to all students</div>
+      </div>
+      <div class="form-section">
+        <h3>🏢 Basic Info</h3>
+        <div class="form-row">
+          <div class="input-field"><label>Title *</label><input id="iTitle" placeholder="Software Development Intern"/></div>
+          <div class="input-field"><label>Company *</label><select id="iCompany"><option value="">Loading…</option></select></div>
+        </div>
+        <div class="input-field"><label>Description</label><textarea id="iDesc" placeholder="Role details, responsibilities, what you'll learn…"></textarea></div>
+        <div class="form-row cols-3">
+          <div class="input-field"><label>Location</label><input id="iLocation" placeholder="Bengaluru"/></div>
+          <div class="input-field"><label>Mode *</label><select id="iMode"><option value="remote">Remote</option><option value="on-site">On-site</option><option value="hybrid">Hybrid</option></select></div>
+          <div class="input-field"><label>Duration</label><input id="iDuration" placeholder="3 months"/></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h3>💰 Stipend</h3>
+        <div class="form-row cols-3">
+          <div class="input-field"><label>Min ₹/month</label><input id="iStipMin" type="number" placeholder="10000"/></div>
+          <div class="input-field"><label>Max ₹/month</label><input id="iStipMax" type="number" placeholder="25000"/></div>
+          <div class="input-field"><label>Type</label><select id="iStipType"><option value="paid">Paid</option><option value="unpaid">Unpaid</option><option value="performance_based">Performance Based</option></select></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h3>📋 Eligibility</h3>
+        <div class="form-row cols-3">
+          <div class="input-field"><label>Min CGPA</label><input id="iCgpa" type="number" placeholder="6.5" step="0.5"/></div>
+          <div class="input-field"><label>Openings</label><input id="iOpenings" type="number" placeholder="5" min="1"/></div>
+          <div class="input-field"><label>Deadline *</label><input id="iDeadline" type="date" required/></div>
+        </div>
+        <div class="form-row">
+          <div class="input-field"><label>Eligible Years (e.g. 2nd,3rd,4th)</label><input id="iYears" placeholder="3rd,4th"/></div>
+          <div class="input-field"><label>Eligible Branches</label><input id="iBranches" placeholder="IT,CSE,ECE"/></div>
+        </div>
+      </div>
+      <div class="form-section">
+        <h3>🛠 Required Skills</h3>
+        <div class="skills-grid post-skills-list" id="postSkillsList"></div>
+        <div class="post-skill-row">
+          <div class="input-field post-skill-field-grow"><label>Skill</label><select id="postSkillSelect" onchange="toggleSkillCustom('postSkillSelect','postSkillCustom')"><option value="">Select…</option><option value="__custom__">+ Add new skill…</option></select><input id="postSkillCustom" class="skill-select hidden mt-8" placeholder="Type a new skill name" /></div>
+          <div class="input-field post-skill-field"><label>Priority</label><select id="postSkillPriority"><option value="mandatory">Mandatory</option><option value="preferred">Preferred</option><option value="bonus">Bonus</option></select></div>
+          <div class="input-field post-skill-field"><label>Min Level</label><select id="postSkillLevel"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></div>
+          <button class="btn-admin-primary align-self-end" onclick="addPostSkill()">+ Add</button>
+        </div>
+      </div>
+      <div class="flex-gap-12">
+        <button class="btn-admin-primary" id="postBtn" onclick="postInternship()">🚀 Post to Database</button>
+        <button class="btn-sm btn-ghost-sm btn-reset" onclick="resetPostForm()">Reset</button>
+      </div>
+    </div>
+
+    <!-- MANAGE LISTINGS -->
+    <div id="aManageIntern" class="page">
+      <div class="page-header">
+        <div class="page-title">Manage Listings</div>
+        <div class="page-subtitle">All changes update the MySQL database immediately</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Title</th><th>Company</th><th>Mode</th><th>Stipend</th><th>Deadline</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="adminListTable"><tr><td colspan="7" class="empty-state">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADMIN APPLICATIONS -->
+    <div id="aApplications" class="page">
+      <div class="page-header">
+        <div class="page-title">All Applications</div>
+        <div class="page-subtitle">Review and update status — saved to MySQL</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>Internship</th><th>Match %</th><th>Applied</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="adminAppTable"><tr><td colspan="6" class="empty-state">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div id="aStudents" class="page">
+      <div class="page-header">
+        <div class="page-title">Registered Students</div>
+        <div class="page-subtitle">All students from MySQL database</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>College</th><th>Branch</th><th>Year</th><th>CGPA</th><th>Skills</th><th>Applications</th></tr></thead>
+          <tbody id="studentsTable"><tr><td colspan="7" class="empty-state">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- APPLY MODAL -->
+<div class="modal-overlay" id="applyModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('applyModal')">✕</button>
+    <div class="modal-title">Apply — <span id="modalInternTitle" class="apply-title-accent"></span></div>
+    <div id="previewMatch" class="mb-18"></div>
+    <div class="form-group"><label>Cover Letter (optional)</label>
+      <textarea id="coverLetter" class="apply-textarea" placeholder="Why are you a great fit?"></textarea>
+    </div>
+    <button class="btn" id="submitAppBtn" onclick="submitApplication()">Submit Application</button>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="editProfileModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('editProfileModal')">✕</button>
+    <div class="modal-title">Edit Profile</div>
+    <div class="form-group"><label>Full Name</label><input id="epName"/></div>
+    <div class="form-group"><label>College</label><input id="epCollege"/></div>
+    <div class="form-row edit-form-row">
+      <div class="form-group edit-group-tight"><label>Branch</label><select id="epBranch"><option>IT</option><option>CSE</option><option>ECE</option><option>EEE</option></select></div>
+      <div class="form-group edit-group-tight"><label>Year</label><select id="epYear"><option>1st</option><option>2nd</option><option>3rd</option><option>4th</option></select></div>
+    </div>
+    <div class="form-group mt-12"><label>CGPA</label><input id="epCgpa" type="number" step="0.1" min="0" max="10"/></div>
+    <div class="form-group"><label>GitHub URL</label><input id="epGithub" placeholder="https://github.com/username"/></div>
+    <div class="form-group"><label>LinkedIn URL</label><input id="epLinkedin" placeholder="https://linkedin.com/in/username"/></div>
+    <button class="btn" onclick="saveProfile()">💾 Save to Database</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ================================================================
+// CONFIG
+// ================================================================
+const API = '/api';
+
+// ================================================================
+// STATE
+// ================================================================
+let token       = null;
+let currentUser = null;
+let currentRole = 'user';
+let allInternships  = [];
+let allSkills       = [];
+let myApplications  = [];
+let mySkills        = [];
+let postSkillsTemp  = [];
+let applyingId      = null;
+
+// ================================================================
+// HELPERS
+// ================================================================
+async function apiFetch(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  const res = await fetch(API + path, { ...options, headers: { ...headers, ...options.headers } });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('active'); }));
+
+function showPage(id, btn) {
+  document.querySelectorAll('#userApp .page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#userApp .nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+function showAdminPage(id, btn) {
+  document.querySelectorAll('#adminApp .page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#adminApp .nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'aCompanies') loadAdminCompanies();
+  if (id === 'aManageIntern') loadAdminListings();
+  if (id === 'aApplications') loadAdminApplications();
+  if (id === 'aStudents') loadStudents();
+}
+
+const LEVELS = ['beginner', 'intermediate', 'advanced', 'expert'];
+const CO_COLORS = ['#4285F4','#007CC3','#E23744','#FF6B35','#FC8019','#6c63ff','#00d4aa'];
+
+function computeLocalMatch(userSkills, internSkills) {
+  if (!internSkills || !internSkills.length) return { score: 100, have: [], missing: [], partial: [] };
+  const stuMap = {};
+  userSkills.forEach(s => stuMap[s.skill_id] = LEVELS.indexOf(s.proficiency));
+  let matched = 0, have = [], missing = [], partial = [];
+  internSkills.forEach(r => {
+    const reqLvl = LEVELS.indexOf(r.min_proficiency || 'beginner');
+    if (stuMap[r.id] !== undefined) {
+      if (stuMap[r.id] >= reqLvl) { matched++; have.push(r.name); }
+      else { matched += 0.5; partial.push(r.name); }
+    } else missing.push(r.name);
+  });
+  return { score: Math.round((matched / internSkills.length) * 100), have, missing, partial };
+}
+
+// ================================================================
+// AUTH
+// ================================================================
+function getTheme() {
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+function syncThemeButtons() {
+  const isDark = getTheme() === 'dark';
+  document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+    btn.textContent = isDark ? '☀️ Light mode' : '🌙 Dark mode';
+    btn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  });
+}
+
+function applyTheme(theme) {
+  const nextTheme = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = nextTheme;
+  localStorage.setItem('it_theme', nextTheme);
+  syncThemeButtons();
+}
+
+function toggleTheme() {
+  applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+}
+
+function switchRole(role) {
+  currentRole = role;
+  const ub = document.getElementById('roleUser'), ab = document.getElementById('roleAdmin');
+  const lb = document.getElementById('loginBtn');
+  if (role === 'admin') {
+    ub.classList.remove('active', 'admin-active');
+    ab.classList.add('admin-active');
+    document.getElementById('authTitle').textContent = 'Admin Login';
+    document.getElementById('authSub').textContent = 'Login to your admin dashboard';
+    lb.className = 'btn btn-admin';
+    lb.textContent = 'Login as Admin';
+    document.querySelector('.auth-switch').style.display = 'none';
+  } else {
+    ab.classList.remove('active', 'admin-active');
+    ub.classList.add('active');
+    document.getElementById('authTitle').textContent = 'Welcome back';
+    document.getElementById('authSub').textContent = 'Login to your student account';
+    lb.className = 'btn';
+    lb.textContent = 'Login as Student';
+    document.querySelector('.auth-switch').style.display = '';
+  }
+}
+
+async function doLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass  = document.getElementById('loginPass').value.trim();
+  if (!email || !pass) { showToast('Enter email and password', 'error'); return; }
+  const btn = document.getElementById('loginBtn');
+  btn.innerHTML = '<span class="loader"></span>Logging in…';
+  btn.disabled = true;
+  try {
+    const data = await apiFetch('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password: pass, role: currentRole })
+    });
+    token       = data.token;
+    currentUser = data.user;
+    localStorage.setItem('it_token', token);
+    localStorage.setItem('it_user', JSON.stringify(currentUser));
+    if (currentRole === 'admin') showAdminApp();
+    else showUserApp();
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.innerHTML = currentRole === 'admin' ? 'Login as Admin' : 'Login as Student';
+    btn.disabled = false;
+  }
+}
+
+async function doRegister() {
+  const full_name    = document.getElementById('regName').value.trim();
+  const email        = document.getElementById('regEmail').value.trim();
+  const college      = document.getElementById('regCollege').value.trim();
+  const branch       = document.getElementById('regBranch').value;
+  const year_of_study= document.getElementById('regYear').value;
+  const cgpa         = parseFloat(document.getElementById('regCgpa').value) || null;
+  const password     = document.getElementById('regPass').value;
+  if (!full_name || !email || !password) { showToast('Fill all required fields', 'error'); return; }
+  try {
+    const data = await apiFetch('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ full_name, email, password, college, branch, year_of_study, cgpa })
+    });
+    token       = data.token;
+    currentUser = data.user;
+    localStorage.setItem('it_token', token);
+    localStorage.setItem('it_user', JSON.stringify(currentUser));
+    showToast('Account created!', 'success');
+    showUserApp();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function doLogout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('it_token');
+  localStorage.removeItem('it_user');
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('userApp').classList.remove('active');
+  document.getElementById('adminApp').classList.remove('active');
+  showToast('Logged out', 'info');
+}
+
+function showLogin()    { document.getElementById('loginForm').classList.remove('hidden'); document.getElementById('registerForm').classList.add('hidden'); }
+function showRegister() { document.getElementById('loginForm').classList.add('hidden'); document.getElementById('registerForm').classList.remove('hidden'); }
+
+// ================================================================
+// USER APP INIT
+// ================================================================
+async function showUserApp() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('adminApp').classList.remove('active');
+  document.getElementById('userApp').classList.add('active');
+  const first = currentUser.name.split(' ')[0];
+  document.getElementById('uName').textContent = first;
+  document.getElementById('userAvatar').textContent = currentUser.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+  await Promise.all([loadSkills(), loadInternships(), loadMySkills(), loadMyApplications()]);
+  renderUserDashboard();
+  renderAnalysis();
+  renderProfile();
+}
+
+// ================================================================
+// DATA LOADERS
+// ================================================================
+async function loadSkills() {
+  try {
+    allSkills = await apiFetch('/skills');
+    ['newSkillSelect', 'postSkillSelect'].forEach(id => {
+      const sel = document.getElementById(id);
+      if (!sel) return;
+      sel.innerHTML = '<option value="">Select Skill…</option>' +
+        allSkills.map(s => `<option value="${s.skill_id}">${s.skill_name} (${s.category})</option>`).join('') +
+        '<option value="__custom__">+ Add new skill…</option>';
+    });
+  } catch (err) { console.error('Skills load:', err); }
+}
+
+function toggleSkillCustom(selectId, inputId) {
+  const select = document.getElementById(selectId);
+  const input = document.getElementById(inputId);
+  if (!select || !input) return;
+
+  if (select.value === '__custom__') {
+    input.classList.remove('hidden');
+    input.focus();
+  } else {
+    input.classList.add('hidden');
+    input.value = '';
+  }
+}
+
+async function resolveSkillSelection(selectId, customInputId, category) {
+  const select = document.getElementById(selectId);
+  const customInput = document.getElementById(customInputId);
+  if (!select) throw new Error('Skill selector not found');
+
+  if (select.value === '__custom__') {
+    const customName = (customInput?.value || '').trim();
+    if (!customName) throw new Error('Enter a skill name');
+
+    const skill = await apiFetch('/skills', {
+      method: 'POST',
+      body: JSON.stringify({ skill_name: customName, category })
+    });
+
+    await loadSkills();
+    select.value = String(skill.skill_id);
+    toggleSkillCustom(selectId, customInputId);
+    return skill;
+  }
+
+  const skillId = parseInt(select.value);
+  if (!skillId) throw new Error('Select a skill');
+
+  const skill = allSkills.find(s => s.skill_id === skillId);
+  if (!skill) throw new Error('Selected skill not found');
+  return skill;
+}
+
+async function loadInternships() {
+  try {
+    document.getElementById('internGrid').innerHTML = '<div class="empty-state"><span class="loader"></span> Loading…</div>';
+    allInternships = await apiFetch('/internships');
+    renderInternships();
+    document.getElementById('dOpenInterns').textContent = allInternships.filter(i => i.status === 'open').length;
+  } catch (err) {
+    document.getElementById('internGrid').innerHTML = `<div class="empty-state"><div class="icon">⚠️</div><div class="title">Could not load internships</div><div>${err.message}</div></div>`;
+  }
+}
+
+async function loadMySkills() {
+  try {
+    mySkills = await apiFetch('/students/me/skills');
+    document.getElementById('dMySkills').textContent = mySkills.length;
+  } catch (err) { console.error('Skills load:', err); }
+}
+
+async function loadMyApplications() {
+  try {
+    myApplications = await apiFetch('/applications/mine');
+    document.getElementById('appBadge').textContent = myApplications.length;
+    document.getElementById('dMyApps').textContent  = myApplications.length;
+    renderApplications();
+  } catch (err) { console.error('Applications load:', err); }
+}
+
+// ================================================================
+// USER DASHBOARD
+// ================================================================
+function renderUserDashboard() {
+  const ranked = allInternships.filter(i => i.status === 'open').map(i => {
+    const r = computeLocalMatch(mySkills, i.skills);
+    return { ...i, score: r.score };
+  }).sort((a, b) => b.score - a.score).slice(0, 4);
+
+  const avgMatch = ranked.length ? Math.round(ranked.reduce((s, i) => s + i.score, 0) / ranked.length) : 0;
+  document.getElementById('dAvgMatch').textContent = avgMatch + '%';
+
+  document.getElementById('topMatches').innerHTML = ranked.length ? ranked.map(i => `
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:4px">
+        <span>${i.title} — ${i.company_name || ''}</span>
+        <span style="color:var(--accent);font-weight:700">${i.score}%</span>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${i.score}%"></div></div>
+    </div>`).join('') : '<div class="empty-state"><div>Apply or add skills to see matches</div></div>';
+
+  const gaps = {};
+  allInternships.forEach(i => (i.skills || []).forEach(s => {
+    if (!mySkills.find(ms => ms.skill_id === s.id)) gaps[s.name] = (gaps[s.name] || 0) + 1;
+  }));
+  const top = Object.entries(gaps).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const max = top[0]?.[1] || 1;
+  document.getElementById('skillGapChart').innerHTML = top.map(([name, cnt]) => `
+    <div class="bar-row">
+      <div class="bar-label">${name || 'Unknown skill'}</div>
+      <div class="bar-track"><div class="bar-inner" style="width:${(cnt/max*100).toFixed(0)}%;background:var(--admin-col)"></div></div>
+      <div class="bar-value" style="color:var(--admin-col)">${cnt}</div>
+    </div>`).join('') || '<div style="color:var(--muted);font-size:.85rem;margin-top:8px">No gaps found — great job!</div>';
+}
+
+// ================================================================
+// INTERNSHIP GRID
+// ================================================================
+function renderInternships(list) {
+  const data = list || allInternships;
+  const grid = document.getElementById('internGrid');
+  if (!data.length) { grid.innerHTML = '<div class="empty-state"><div class="icon">📭</div><div class="title">No internships found</div></div>'; return; }
+  grid.innerHTML = data.map(i => {
+    const r = computeLocalMatch(mySkills, i.skills);
+    const applied = myApplications.find(a => a.internship_id === i.internship_id);
+    const colorIdx = i.company_id % CO_COLORS.length;
+    const logo = (i.company_name || 'C').split(' ').map(w => w[0]).join('').slice(0, 2);
+    return `<div class="intern-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:11px">
+          <div class="company-logo" style="background:${CO_COLORS[colorIdx]}">${logo}</div>
+          <div>
+            <div style="font-size:.75rem;color:var(--muted)">${i.company_name || ''}</div>
+            <div style="font-family:var(--font-head);font-size:1rem;font-weight:700">${i.title}</div>
+          </div>
+        </div>
+        <span class="status-pill status-${i.status}">${i.status}</span>
+      </div>
+      <div style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;font-size:.77rem;color:var(--muted);margin-bottom:4px"><span>Your Match</span><span style="color:var(--accent);font-weight:700">${r.score}%</span></div>
+        <div class="bar-bg"><div class="bar-fill" style="width:${r.score}%"></div></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px">
+        <div class="detail-chip">📍 ${i.location || '–'}</div>
+        <div class="detail-chip">💻 ${i.mode}</div>
+        <div class="detail-chip">⏱ ${i.duration || '–'}</div>
+        <div class="detail-chip">🎓 ${i.min_cgpa || 0}+ CGPA</div>
+      </div>
+      <div style="font-family:var(--font-head);font-size:1.05rem;color:var(--accent);margin-bottom:10px">
+        ${i.stipend_type === 'unpaid' ? 'Unpaid' : '₹' + (i.stipend_min || 0).toLocaleString() + ' – ₹' + (i.stipend_max || 0).toLocaleString()}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px">
+        ${(i.skills || []).map(s => `<span class="skill-tag ${s.priority === 'mandatory' ? 'mandatory' : ''}">${s.name}</span>`).join('')}
+      </div>
+      <div style="display:flex;gap:8px">
+        ${applied ? `
+          <button class="btn-sm btn-ghost-sm" style="flex:1" onclick="withdrawApplication(${i.internship_id})">
+            Withdraw
+          </button>
+        ` : `
+          <button class="btn-sm btn-primary-sm" style="flex:1" onclick="openApplyModal(${i.internship_id})">
+            Apply Now
+          </button>
+        `}
+        <button class="btn-sm btn-ghost-sm" onclick="showPage('uAnalysis',document.querySelectorAll('#userApp .nav-tab')[2])">Gap →</button>
+      </div>
+      <div style="font-size:.72rem;color:var(--muted);margin-top:8px">🗓 Deadline: ${i.deadline ? i.deadline.slice(0,10) : '–'} · ${i.openings || 1} opening(s)</div>
+    </div>`;
+  }).join('');
+}
+
+function filterInternships() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const mode   = document.getElementById('modeFilter').value;
+  const stip   = parseInt(document.getElementById('stipendFilter').value) || 0;
+  const status = document.getElementById('statusFilter').value;
+  const filtered = allInternships.filter(i => {
+    const s = (i.title + ' ' + (i.company_name || '')).toLowerCase();
+    return s.includes(search) && (!mode || i.mode === mode) && (i.stipend_min || 0) >= stip && (!status || i.status === status);
+  });
+  renderInternships(filtered);
+}
+
+// ================================================================
+// GAP ANALYSIS
+// ================================================================
+function renderAnalysis() {
+  const container = document.getElementById('analysisCards');
+  if (!allInternships.length) {
+    container.innerHTML = '<div class="empty-state"><div>Loading…</div></div>'; return;
+  }
+  container.innerHTML = allInternships.map(i => {
+    const r = computeLocalMatch(mySkills, i.skills);
+    const cls = r.score >= 70 ? 'high' : r.score >= 45 ? 'mid' : 'low';
+    return `<div class="analysis-card">
+      <div style="display:flex;gap:18px;align-items:center">
+        <div class="score-ring ${cls}" style="--pct:${r.score}%"><span class="score-num">${r.score}%</span></div>
+        <div style="flex:1">
+          <div style="font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:2px">${i.title}</div>
+          <div style="color:var(--muted);font-size:.8rem;margin-bottom:8px">${i.company_name || ''} · ${i.mode}</div>
+          ${r.have.length ? `<div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">✅ You have:</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px">${r.have.map(s=>`<span class="skill-item skill-have">${s}</span>`).join('')}</div>` : ''}
+          ${r.partial.length ? `<div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">⚠️ Need to improve:</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px">${r.partial.map(s=>`<span class="skill-item skill-partial">${s}</span>`).join('')}</div>` : ''}
+          ${r.missing.length ? `<div style="font-size:.75rem;color:var(--muted);margin-bottom:4px">❌ Missing:</div><div style="display:flex;flex-wrap:wrap;gap:5px">${r.missing.map(s=>`<span class="skill-item skill-missing">${s}</span>`).join('')}</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ================================================================
+// APPLICATIONS
+// ================================================================
+function renderApplications() {
+  const tbody = document.getElementById('appTable');
+  const SC = { applied:'var(--accent)', shortlisted:'var(--success)', under_review:'var(--warn)', rejected:'var(--danger)', selected:'var(--success)' };
+  if (!myApplications.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="icon">📭</div><div class="title">No applications yet</div><div>Go to Internships and click <strong>Apply Now</strong></div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = myApplications.map(a => `
+    <tr>
+      <td><strong>${a.internship_title}</strong><div style="font-size:.73rem;color:var(--muted)">${a.duration || ''} · ${a.mode || ''}</div></td>
+      <td>${a.company_name || ''}</td>
+      <td><span style="color:var(--accent);font-weight:700">${a.gap_score || 0}%</span></td>
+      <td><span class="status-pill" style="color:${SC[a.status]||'var(--text)'};border:1px solid ${SC[a.status]||'var(--border)'}33;padding:4px 10px;border-radius:50px;font-size:.72rem;font-weight:600">${a.status.replace(/_/g,' ')}</span></td>
+      <td style="color:var(--muted);font-size:.8rem">${a.applied_at ? a.applied_at.slice(0,10) : ''}</td>
+      <td>${a.status === 'applied' ? `<button class="btn-sm btn-ghost-sm" onclick="withdrawApplication(${a.internship_id})">Withdraw</button>` : '<span style="color:var(--muted);font-size:.8rem">Locked</span>'}</td>
+    </tr>`).join('');
+}
+
+// ================================================================
+// PROFILE
+// ================================================================
+function renderProfile() {
+  document.getElementById('profAvatar').textContent = currentUser.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+  document.getElementById('profName').textContent   = currentUser.name;
+  document.getElementById('profSub').textContent    = `${currentUser.year || ''} Year · ${currentUser.branch || ''} · CGPA: ${currentUser.cgpa || '–'}`;
+  document.getElementById('profEmail').textContent  = currentUser.email;
+  renderMySkills();
+}
+
+function renderMySkills() {
+  const c = document.getElementById('mySkills');
+  c.innerHTML = mySkills.map((s, i) => `
+    <div class="skill-bubble">
+      ${s.skill_name || s.name || 'Unknown skill'}
+      <span class="skill-level">${s.proficiency}</span>
+      <span style="cursor:pointer;color:var(--danger);font-weight:700" onclick="removeSkill(${s.skill_id})">×</span>
+    </div>`).join('') || '<span style="color:var(--muted);font-size:.85rem">No skills yet. Add your first skill above!</span>';
+}
+
+function toggleAddSkill() { document.getElementById('addSkillForm').classList.toggle('hidden'); }
+
+async function addSkill() {
+  const level   = document.getElementById('newSkillLevel').value;
+  try {
+    const skill = await resolveSkillSelection('newSkillSelect', 'newSkillCustom', 'User Added');
+    await apiFetch('/students/me/skills', { method: 'POST', body: JSON.stringify({ skill_id: skill.skill_id, proficiency: level }) });
+    showToast('Skill saved to database!', 'success');
+    await loadMySkills();
+    renderMySkills();
+    renderAnalysis();
+    renderUserDashboard();
+    document.getElementById('newSkillSelect').value = '';
+    document.getElementById('newSkillCustom').value = '';
+    toggleSkillCustom('newSkillSelect', 'newSkillCustom');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function removeSkill(skillId) {
+  try {
+    await apiFetch(`/students/me/skills/${skillId}`, { method: 'DELETE' });
+    showToast('Skill removed', 'info');
+    await loadMySkills();
+    renderMySkills();
+    renderAnalysis();
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+function openEditProfile() {
+  document.getElementById('epName').value    = currentUser.name;
+  document.getElementById('epCollege').value = currentUser.college || '';
+  document.getElementById('epCgpa').value    = currentUser.cgpa || '';
+  openModal('editProfileModal');
+}
+
+async function saveProfile() {
+  try {
+    const payload = {
+      full_name:    document.getElementById('epName').value,
+      college:      document.getElementById('epCollege').value,
+      branch:       document.getElementById('epBranch').value,
+      year_of_study:document.getElementById('epYear').value,
+      cgpa:         parseFloat(document.getElementById('epCgpa').value) || null,
+      github_url:   document.getElementById('epGithub').value,
+      linkedin_url: document.getElementById('epLinkedin').value
+    };
+    await apiFetch('/students/me', { method: 'PUT', body: JSON.stringify(payload) });
+    currentUser = { ...currentUser, name: payload.full_name, college: payload.college, branch: payload.branch, year: payload.year_of_study, cgpa: payload.cgpa };
+    localStorage.setItem('it_user', JSON.stringify(currentUser));
+    renderProfile();
+    closeModal('editProfileModal');
+    showToast('Profile updated in database!', 'success');
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+// ================================================================
+// APPLY
+// ================================================================
+async function openApplyModal(internId) {
+  applyingId = internId;
+  const i = allInternships.find(x => x.internship_id === internId);
+  document.getElementById('modalInternTitle').textContent = i.title;
+  document.getElementById('coverLetter').value = '';
+  const r = computeLocalMatch(mySkills, i.skills);
+  document.getElementById('previewMatch').innerHTML = `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px">
+      <div style="font-size:.8rem;color:var(--muted);margin-bottom:6px">Your match score</div>
+      <div style="font-family:var(--font-head);font-size:1.6rem;font-weight:800;color:${r.score>=70?'var(--accent)':r.score>=45?'var(--warn)':'var(--danger)'}">${r.score}%</div>
+      ${r.missing.length ? `<div style="font-size:.76rem;color:var(--muted);margin-top:5px">Missing: ${r.missing.join(', ')}</div>` : '<div style="font-size:.76rem;color:var(--success);margin-top:5px">✅ You meet all skill requirements!</div>'}
+    </div>`;
+  openModal('applyModal');
+}
+
+async function submitApplication() {
+  const btn = document.getElementById('submitAppBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loader"></span>Submitting…';
+  try {
+    const res = await apiFetch('/applications', {
+      method: 'POST',
+      body: JSON.stringify({ internship_id: applyingId, cover_letter: document.getElementById('coverLetter').value })
+    });
+    closeModal('applyModal');
+    showToast(`Applied! Match score: ${res.gap_score}% — saved to database`, 'success');
+    await loadMyApplications();
+    renderInternships();
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Submit Application';
+  }
+}
+
+async function withdrawApplication(internshipId) {
+  if (!confirm('Withdraw this application? You can re-apply later if the internship is still open.')) return;
+  try {
+    await apiFetch(`/applications/mine/${internshipId}`, { method: 'DELETE' });
+    showToast('Application withdrawn', 'info');
+    await loadMyApplications();
+    renderInternships();
+    renderApplications();
+    renderUserDashboard();
+    renderAnalysis();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+// ================================================================
+// ADMIN APP INIT
+// ================================================================
+async function showAdminApp() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('userApp').classList.remove('active');
+  document.getElementById('adminApp').classList.add('active');
+  document.getElementById('adminAvatar').textContent = currentUser.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  await Promise.all([loadSkills(), loadCompanies(), loadAdminStats()]);
+  loadAdminListings();
+  loadAdminApplications();
+  loadStudents();
+}
+
+async function loadAdminStats() {
+  try {
+    const s = await apiFetch('/stats');
+    document.getElementById('aStatInterns').textContent     = s.total_internships;
+    document.getElementById('aStatStudents').textContent    = s.total_students;
+    document.getElementById('aStatApps').textContent        = s.total_applications;
+    document.getElementById('aStatShortlisted').textContent = s.shortlisted;
+    document.getElementById('adminAppBadge').textContent    = s.total_applications;
+    document.getElementById('statInterns').textContent  = s.total_internships + '+';
+    document.getElementById('statStudents').textContent = s.total_students;
+    document.getElementById('statApps').textContent     = s.total_applications;
+  } catch (err) { console.error('Stats:', err); }
+}
+
+async function loadCompanies() {
+  try {
+    const companies = await apiFetch('/companies');
+    const sel = document.getElementById('iCompany');
+    sel.innerHTML = '<option value="">Select Company…</option>' +
+      companies.map(c => `<option value="${c.company_id}">${c.company_name}</option>`).join('');
+  } catch (err) { console.error('Companies:', err); }
+}
+
+async function loadAdminCompanies() {
+  try {
+    const companies = await apiFetch('/companies');
+    document.getElementById('companyAdminTable').innerHTML = companies.length ? companies.map(c => `
+      <tr>
+        <td><strong>${c.company_name}</strong></td>
+        <td>${c.industry || '–'}</td>
+        <td>${c.website ? `<a href="${c.website}" target="_blank" rel="noreferrer">Visit</a>` : '–'}</td>
+        <td>${c.location || '–'}</td>
+      </tr>`).join('') :
+      '<tr><td colspan="4"><div class="empty-state"><div>No companies yet</div></div></td></tr>';
+  } catch (err) {
+    document.getElementById('companyAdminTable').innerHTML = `<tr><td colspan="4">Error: ${err.message}</td></tr>`;
+  }
+}
+
+async function loadAdminListings() {
+  try {
+    const data = await apiFetch('/internships');
+    const SC = { open:'status-open', closed:'status-closed', upcoming:'status-upcoming' };
+    document.getElementById('adminListTable').innerHTML = data.length ? data.map(i => `
+      <tr>
+        <td><strong>${i.title}</strong></td>
+        <td>${i.company_name || ''}</td>
+        <td>${i.mode}</td>
+        <td>${i.stipend_type === 'unpaid' ? 'Unpaid' : '₹' + (i.stipend_min||0).toLocaleString() + '–' + (i.stipend_max||0).toLocaleString()}</td>
+        <td>${i.deadline ? i.deadline.slice(0,10) : '–'}</td>
+        <td><span class="status-pill ${SC[i.status]||''}">${i.status}</span></td>
+        <td>
+          <button class="action-btn view" onclick="toggleListingStatus(${i.internship_id},'${i.status==='open'?'closed':'open'}')">${i.status==='open'?'Close':'Open'}</button>
+          <button class="action-btn del" onclick="deleteInternship(${i.internship_id})">Delete</button>
+        </td>
+      </tr>`).join('') :
+      '<tr><td colspan="7"><div class="empty-state"><div>No internships yet. Post one!</div></div></td></tr>';
+  } catch (err) { document.getElementById('adminListTable').innerHTML = `<tr><td colspan="7">Error: ${err.message}</td></tr>`; }
+}
+
+async function loadAdminApplications() {
+  try {
+    const data = await apiFetch('/applications');
+    const SC = { applied:'var(--accent)', shortlisted:'var(--success)', under_review:'var(--warn)', rejected:'var(--danger)', selected:'var(--success)' };
+    document.getElementById('adminAppTable').innerHTML = data.length ? data.map(a => `
+      <tr>
+        <td><strong>${a.student_name}</strong><div style="font-size:.72rem;color:var(--muted)">${a.branch||''} · ${a.year_of_study||''} · CGPA ${a.cgpa||'–'}</div></td>
+        <td>${a.internship_title}<div style="font-size:.72rem;color:var(--muted)">${a.company_name||''}</div></td>
+        <td><span style="color:var(--accent);font-weight:700">${a.gap_score||0}%</span></td>
+        <td style="color:var(--muted);font-size:.8rem">${a.applied_at?a.applied_at.slice(0,10):''}</td>
+        <td><span style="color:${SC[a.status]||'var(--text)'};font-weight:600;font-size:.8rem;text-transform:capitalize">${a.status.replace(/_/g,' ')}</span></td>
+        <td>
+          <button class="action-btn approve" onclick="updateAppStatus(${a.application_id},'shortlisted')">Shortlist</button>
+          <button class="action-btn reject" onclick="updateAppStatus(${a.application_id},'rejected')">Reject</button>
+        </td>
+      </tr>`).join('') :
+      '<tr><td colspan="6"><div class="empty-state"><div>No applications yet</div></div></td></tr>';
+  } catch (err) { document.getElementById('adminAppTable').innerHTML = `<tr><td colspan="6">Error: ${err.message}</td></tr>`; }
+}
+
+async function loadStudents() {
+  try {
+    const data = await apiFetch('/students');
+    document.getElementById('studentsTable').innerHTML = data.length ? data.map(s => `
+      <tr>
+        <td><strong>${s.full_name}</strong><div style="font-size:.72rem;color:var(--muted)">${s.email}</div></td>
+        <td>${s.college || '–'}</td>
+        <td>${s.branch || '–'}</td>
+        <td>${s.year_of_study || '–'}</td>
+        <td>${s.cgpa || '–'}</td>
+        <td><span style="color:var(--accent);font-weight:700">${s.skill_count}</span></td>
+        <td>${s.app_count}</td>
+      </tr>`).join('') :
+      '<tr><td colspan="7"><div class="empty-state"><div>No students registered yet</div></div></td></tr>';
+  } catch (err) { document.getElementById('studentsTable').innerHTML = `<tr><td colspan="7">Error: ${err.message}</td></tr>`; }
+}
+
+// ================================================================
+// ADMIN: POST INTERNSHIP
+// ================================================================
+async function addPostSkill() {
+  const priority  = document.getElementById('postSkillPriority').value;
+  const minLevel  = document.getElementById('postSkillLevel').value;
+  try {
+    const skill = await resolveSkillSelection('postSkillSelect', 'postSkillCustom', 'Custom');
+    if (postSkillsTemp.find(s => s.skill_id === skill.skill_id)) { showToast('Already added', 'error'); return; }
+    postSkillsTemp.push({ skill_id: skill.skill_id, name: skill.skill_name, priority, min_proficiency: minLevel });
+    renderPostSkills();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function renderPostSkills() {
+  document.getElementById('postSkillsList').innerHTML = postSkillsTemp.map((s, i) =>
+    `<span class="skill-tag ${s.priority==='mandatory'?'mandatory':''}" style="cursor:pointer" onclick="removePostSkill(${i})">
+      ${s.name} (${s.priority}) ×
+    </span>`).join('');
+}
+
+function removePostSkill(idx) { postSkillsTemp.splice(idx, 1); renderPostSkills(); }
+
+function getTodayDateInputValue() {
+  return formatDateInputValue(new Date());
+}
+
+function formatDateInputValue(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function getDeadlineMaxDateValue() {
+  const maxDate = new Date();
+  maxDate.setMonth(maxDate.getMonth() + 3);
+  return formatDateInputValue(maxDate);
+}
+
+function isCompleteDateValue(value) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value);
+}
+
+function syncDeadlineInput() {
+  const deadlineInput = document.getElementById('iDeadline');
+  if (!deadlineInput) return;
+
+  const today = getTodayDateInputValue();
+  const maxDate = getDeadlineMaxDateValue();
+  deadlineInput.min = today;
+  deadlineInput.max = maxDate;
+
+  if (!isCompleteDateValue(deadlineInput.value)) {
+    if (deadlineInput.value) deadlineInput.setCustomValidity('');
+    return;
+  }
+
+  if (deadlineInput.value < today) {
+    deadlineInput.value = today;
+  } else if (deadlineInput.value > maxDate) {
+    deadlineInput.value = maxDate;
+  }
+
+  deadlineInput.setCustomValidity('');
+}
+
+function normalizeDeadlineValue(value) {
+  if (!value) return value;
+
+  if (!isCompleteDateValue(value)) return value;
+
+  const today = getTodayDateInputValue();
+  const maxDate = getDeadlineMaxDateValue();
+
+  if (value < today) return today;
+  if (value > maxDate) return maxDate;
+  return value;
+}
+
+async function postInternship() {
+  syncDeadlineInput();
+
+  const title      = document.getElementById('iTitle').value.trim();
+  const company_id = parseInt(document.getElementById('iCompany').value);
+  const deadline   = normalizeDeadlineValue(document.getElementById('iDeadline').value);
+  if (!title || !company_id || !deadline) { showToast('Fill required fields (*)', 'error'); return; }
+  const btn = document.getElementById('postBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loader"></span>Saving to MySQL…';
+  try {
+    await apiFetch('/internships', {
+      method: 'POST',
+      body: JSON.stringify({
+        title, company_id,
+        description:     document.getElementById('iDesc').value,
+        location:        document.getElementById('iLocation').value,
+        mode:            document.getElementById('iMode').value,
+        duration:        document.getElementById('iDuration').value,
+        stipend_min:     parseFloat(document.getElementById('iStipMin').value) || 0,
+        stipend_max:     parseFloat(document.getElementById('iStipMax').value) || 0,
+        stipend_type:    document.getElementById('iStipType').value,
+        openings:        parseInt(document.getElementById('iOpenings').value) || 1,
+        deadline,
+        min_cgpa:        parseFloat(document.getElementById('iCgpa').value) || 0,
+        eligible_years:  document.getElementById('iYears').value,
+        eligible_branches: document.getElementById('iBranches').value,
+        status: 'open',
+        skills: postSkillsTemp
+      })
+    });
+    showToast('✅ Internship saved to MySQL database!', 'success');
+    resetPostForm();
+    loadAdminStats();
+  } catch (err) {
+    showToast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🚀 Post to Database';
+  }
+}
+
+async function addCompany() {
+  const company_name = document.getElementById('cName').value.trim();
+  const industry = document.getElementById('cIndustry').value.trim();
+  const website = document.getElementById('cWebsite').value.trim();
+  const location = document.getElementById('cLocation').value.trim();
+  const description = document.getElementById('cDescription').value.trim();
+
+  if (!company_name) {
+    showToast('Company name is required', 'error');
+    return;
+  }
+
+  try {
+    await apiFetch('/companies', {
+      method: 'POST',
+      body: JSON.stringify({ company_name, industry, website, location, description })
+    });
+    showToast('Company added', 'success');
+    resetCompanyForm();
+    loadCompanies();
+    loadAdminCompanies();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function resetCompanyForm() {
+  ['cName', 'cIndustry', 'cWebsite', 'cLocation', 'cDescription'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+function resetPostForm() {
+  ['iTitle','iDesc','iLocation','iDuration','iStipMin','iStipMax','iCgpa','iDeadline','iYears','iBranches'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value = '';
+  });
+  ['postSkillSelect', 'postSkillCustom'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  toggleSkillCustom('postSkillSelect', 'postSkillCustom');
+  syncDeadlineInput();
+  postSkillsTemp = [];
+  renderPostSkills();
+}
+
+async function toggleListingStatus(id, newStatus) {
+  try {
+    await apiFetch(`/internships/${id}`, { method: 'PUT', body: JSON.stringify({ status: newStatus }) });
+    showToast(`Status updated to ${newStatus}`, 'success');
+    loadAdminListings();
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function deleteInternship(id) {
+  if (!confirm('Delete this internship from database?')) return;
+  try {
+    await apiFetch(`/internships/${id}`, { method: 'DELETE' });
+    showToast('Deleted from database', 'info');
+    loadAdminListings();
+    loadAdminStats();
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function updateAppStatus(appId, status) {
+  try {
+    await apiFetch(`/applications/${appId}/status`, { method: 'PUT', body: JSON.stringify({ status }) });
+    showToast(`Application ${status} — saved to MySQL`, 'success');
+    loadAdminApplications();
+    loadAdminStats();
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+// ================================================================
+// AUTO LOGIN FROM localStorage (if token saved)
+// ================================================================
+(function init() {
+  syncThemeButtons();
+  syncDeadlineInput();
+  const deadlineInput = document.getElementById('iDeadline');
+  if (deadlineInput) {
+    deadlineInput.addEventListener('input', syncDeadlineInput);
+    deadlineInput.addEventListener('change', syncDeadlineInput);
+    deadlineInput.addEventListener('blur', syncDeadlineInput);
+  }
+
+  const savedToken = localStorage.getItem('it_token');
+  const savedUser  = localStorage.getItem('it_user');
+  if (savedToken && savedUser) {
+    token = savedToken;
+    currentUser = JSON.parse(savedUser);
+    const isAdmin = ['super_admin','recruiter'].includes(currentUser.role);
+    currentRole = isAdmin ? 'admin' : 'user';
+    if (isAdmin) showAdminApp();
+    else showUserApp();
+  }
+  fetch(API + '/stats').then(r=>r.json()).then(s=>{
+    if(s.total_internships !== undefined) {
+      document.getElementById('statInterns').textContent  = s.total_internships + '+';
+      document.getElementById('statStudents').textContent = s.total_students;
+      document.getElementById('statApps').textContent     = s.total_applications;
+    }
+  }).catch(()=>{});
+})();
+</script>
+</body>
+</html>
